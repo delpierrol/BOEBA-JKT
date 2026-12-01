@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
+import { parseMaintenanceConfig } from "@/lib/maintenance";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -248,7 +249,8 @@ export default function Dashboard() {
       'friday_prayer_closure': 'Enable closure during Friday prayer time (11:00 AM)',
       'breakfast_menu_text': 'Text to display for breakfast menu availability',
       'halal_code': 'Halal certification code from MUI',
-      'custom_time_sessions': 'Custom time sessions for specific date periods'
+      'custom_time_sessions': 'Custom time sessions for specific date periods',
+      'maintenance_config': 'Maintenance / Coming Soon page configuration'
     };
     return descriptions[key] || '';
   };
@@ -810,6 +812,37 @@ Hurry! This spot won't last long.
             </Button>
           </div>
         </div>
+
+        {parseMaintenanceConfig(settings).enabled && (
+          <div className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-300 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm">
+            <div className="text-sm text-amber-900">
+              <strong>Maintenance / Coming Soon Mode sedang AKTIF.</strong> Pengunjung publik saat ini melihat halaman Coming Soon dan tidak dapat membuat booking baru.
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => window.open('/maintenance-preview', '_blank', 'noopener,noreferrer')}
+                className="border-amber-400 bg-white text-amber-900 hover:bg-amber-100 text-xs"
+              >
+                Preview
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => {
+                  const cfg = parseMaintenanceConfig(settings);
+                  saveSettingsMutation.mutate({
+                    maintenance_config: { ...cfg, enabled: false },
+                  });
+                }}
+                disabled={saveSettingsMutation.isPending}
+                className="bg-amber-600 hover:bg-amber-700 text-white text-xs"
+              >
+                Matikan Maintenance
+              </Button>
+            </div>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card style={{ backgroundColor: '#fffffd' }} className="backdrop-blur-sm border-teal-200/50">

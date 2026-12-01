@@ -8,6 +8,8 @@ import { Plus, X, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import WhatsAppSettingsTab from "./WhatsAppSettingsTab";
+import MaintenanceSettingsTab from "./MaintenanceSettingsTab";
+import { DEFAULT_MAINTENANCE_CONFIG, parseMaintenanceConfig } from "@/lib/maintenance";
 
 export default function SettingsDialog({ open, onOpenChange, onSave, settings }) {
   const DEFAULT_TIME_SESSIONS = ["11:00 AM", "12:00 PM", "1:00 PM", "2:00 PM", "6:00 PM", "7:00 PM", "8:00 PM", "9:00 PM"];
@@ -21,6 +23,7 @@ export default function SettingsDialog({ open, onOpenChange, onSave, settings })
   const [reservationValidMinutes, setReservationValidMinutes] = useState(30);
   const [halalCode, setHalalCode] = useState("");
   const [customSessions, setCustomSessions] = useState([]);
+  const [maintenanceConfig, setMaintenanceConfig] = useState(DEFAULT_MAINTENANCE_CONFIG);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -106,6 +109,8 @@ export default function SettingsDialog({ open, onOpenChange, onSave, settings })
       } else {
         setCustomSessions([]);
       }
+
+      setMaintenanceConfig(parseMaintenanceConfig(settings));
     } else {
       // Reset to defaults if no settings
       setCapacity(50);
@@ -118,6 +123,7 @@ export default function SettingsDialog({ open, onOpenChange, onSave, settings })
       setReservationValidMinutes(30);
       setHalalCode("");
       setCustomSessions([]);
+      setMaintenanceConfig(DEFAULT_MAINTENANCE_CONFIG);
     }
   }, [settings, open]);
 
@@ -160,7 +166,8 @@ export default function SettingsDialog({ open, onOpenChange, onSave, settings })
         sunday_morning_reserved: sundayReservedSlots,
         reservation_valid_minutes: reservationValidMinutes,
         halal_code: halalCode,
-        custom_time_sessions: customSessions
+        custom_time_sessions: customSessions,
+        maintenance_config: maintenanceConfig,
       });
       onOpenChange(false);
     } finally {
@@ -260,13 +267,16 @@ export default function SettingsDialog({ open, onOpenChange, onSave, settings })
         </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-6">
-            <TabsTrigger value="capacity">Capacity</TabsTrigger>
-            <TabsTrigger value="sessions">Time Sessions</TabsTrigger>
-            <TabsTrigger value="custom-sessions">Custom Periods</TabsTrigger>
-            <TabsTrigger value="rules">Booking Rules</TabsTrigger>
-            <TabsTrigger value="certification">Certification</TabsTrigger>
-            <TabsTrigger value="whatsapp">WhatsApp</TabsTrigger>
+          <TabsList className="flex flex-wrap w-full h-auto gap-1 p-1">
+            <TabsTrigger value="capacity" className="flex-1 text-xs">Capacity</TabsTrigger>
+            <TabsTrigger value="sessions" className="flex-1 text-xs">Time Sessions</TabsTrigger>
+            <TabsTrigger value="custom-sessions" className="flex-1 text-xs">Custom Periods</TabsTrigger>
+            <TabsTrigger value="rules" className="flex-1 text-xs">Booking Rules</TabsTrigger>
+            <TabsTrigger value="certification" className="flex-1 text-xs">Certification</TabsTrigger>
+            <TabsTrigger value="whatsapp" className="flex-1 text-xs">WhatsApp</TabsTrigger>
+            <TabsTrigger value="maintenance" className="flex-1 text-xs">
+              Maintenance{maintenanceConfig.enabled ? " ●" : ""}
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="capacity" className="space-y-4 py-4">
@@ -681,6 +691,13 @@ export default function SettingsDialog({ open, onOpenChange, onSave, settings })
 
           <TabsContent value="whatsapp">
             <WhatsAppSettingsTab active={open && activeTab === "whatsapp"} />
+          </TabsContent>
+
+          <TabsContent value="maintenance">
+            <MaintenanceSettingsTab
+              config={maintenanceConfig}
+              onChange={setMaintenanceConfig}
+            />
           </TabsContent>
         </Tabs>
 

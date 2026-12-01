@@ -80,7 +80,25 @@ router.get('/Booking/filter', optionalAuth, async (req: AuthRequest, res) => {
   return res.json(rows);
 });
 
-router.post('/Booking', async (req, res) => {
+router.post('/Booking', optionalAuth, async (req: AuthRequest, res) => {
+  if (!isStaffUser(req)) {
+    const maintSetting = await prisma.settings.findUnique({
+      where: { setting_key: 'maintenance_config' },
+    });
+    if (maintSetting?.setting_value) {
+      try {
+        const parsedMaint = JSON.parse(maintSetting.setting_value) as { enabled?: boolean };
+        if (parsedMaint.enabled) {
+          return res.status(503).json({
+            error: 'Reservations are currently paused. A new concept is coming soon!',
+          });
+        }
+      } catch {
+        // Ignore malformed setting JSON
+      }
+    }
+  }
+
   const parsed = bookingCreateSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: 'Invalid booking payload', details: parsed.error.flatten() });

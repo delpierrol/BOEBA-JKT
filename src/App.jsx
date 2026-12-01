@@ -1,17 +1,32 @@
 import './App.css'
 import { Toaster } from "@/components/ui/toaster"
-import { QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import { pagesConfig } from './pages.config'
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import AdminDashboard from '@/pages/AdminDashboard';
 import Login from '@/pages/Login';
+import MaintenancePage from '@/pages/MaintenancePage';
+import { base44 } from '@/api/base44Client';
+import { parseMaintenanceConfig } from '@/lib/maintenance';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
 const MainPage = mainPageKey ? Pages[mainPageKey] : <></>;
+
+const MAINTENANCE_BYPASS_PATHS = new Set([
+  'login',
+  'dashboard',
+  'admin',
+  'admindashboard',
+  'checkin',
+  'qrscanner',
+  'usermanagement',
+  'orderlist',
+  'maintenance-preview',
+]);
 
 const LayoutWrapper = ({ children, currentPageName }) => Layout ?
   <Layout currentPageName={currentPageName}>{children}</Layout>
@@ -19,6 +34,17 @@ const LayoutWrapper = ({ children, currentPageName }) => Layout ?
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth } = useAuth();
+  const location = useLocation();
+
+  const { data: settings = [] } = useQuery({
+    queryKey: ['settings'],
+    queryFn: () => base44.entities.Settings.list(),
+    staleTime: 30 * 1000,
+  });
+
+  const maintenanceConfig = parseMaintenanceConfig(settings);
+  const firstSegment = (location.pathname.split('/').filter(Boolean)[0] || '').toLowerCase();
+  const isBypassRoute = MAINTENANCE_BYPASS_PATHS.has(firstSegment);
 
   if (isLoadingAuth) {
     return (
@@ -28,11 +54,20 @@ const AuthenticatedApp = () => {
     );
   }
 
+  if (firstSegment === 'maintenance-preview') {
+    return <MaintenancePage config={maintenanceConfig} />;
+  }
+
+  if (maintenanceConfig.enabled && !isBypassRoute) {
+    return <MaintenancePage config={maintenanceConfig} />;
+  }
+
   return (
     <LayoutWrapper currentPageName={mainPageKey}>
       <Routes>
         <Route path="/" element={<MainPage />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/maintenance-preview" element={<MaintenancePage config={maintenanceConfig} />} />
         {Object.entries(Pages).map(([path, Page]) => (
           <Route key={path} path={`/${path}`} element={<Page />} />
         ))}

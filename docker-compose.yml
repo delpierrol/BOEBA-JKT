@@ -45,6 +45,7 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-BoebaAdmin123!}
     volumes:
       - ./backups:/data/backups:ro
+      - uploads_data:/app/uploads
 
   frontend:
     build:
@@ -58,3 +59,4 @@ services:
 
 volumes:
   pg_data:
+  uploads_data:

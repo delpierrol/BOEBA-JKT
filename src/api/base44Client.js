@@ -154,6 +154,17 @@ export const base44 = {
         method: 'DELETE',
       }),
   },
+  uploads: {
+    uploadMaintenanceImage: (dataUrl) =>
+      request('/api/uploads/maintenance', {
+        method: 'POST',
+        body: JSON.stringify({ dataUrl }),
+      }),
+    deleteMaintenanceImage: () =>
+      request('/api/uploads/maintenance', {
+        method: 'DELETE',
+      }),
+  },
   appLogs: {
     logUserInApp: async () => {},
   },
