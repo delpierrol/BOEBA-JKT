@@ -101,7 +101,7 @@ export default function MaintenancePage({ config }) {
             {cfg.show_contact && (
               <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
                 <a
-                  href="https://wa.me/628118306639"
+                  href="https://wa.me/628111083547"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#C7C5F0]/10 hover:bg-[#C7C5F0]/20 border border-[#C7C5F0]/25 text-[#C7C5F0] text-xs font-medium tracking-wide transition-colors"

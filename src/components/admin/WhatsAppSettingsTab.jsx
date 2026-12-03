@@ -247,7 +247,7 @@ export default function WhatsAppSettingsTab({ active }) {
               <Input
                 id="wa-test-phone"
                 type="text"
-                placeholder="08118306639"
+                placeholder="08111083547"
                 value={testPhone}
                 onChange={(e) => setTestPhone(e.target.value)}
                 className="bg-white"
